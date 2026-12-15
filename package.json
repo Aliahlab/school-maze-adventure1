@@ -1,0 +1,20 @@
+{
+  "name": "school-maze-multiplayer",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "gen:sql": "node scripts/gen-config-sql.mjs map > supabase/migrations/20261215000100_game_config.sql && node scripts/gen-config-sql.mjs questions > supabase/migrations/20261216000100_default_questions.sql",
+    "test:backend": "node tests/backend-33.mjs",
+    "test:e2e": "node tests/e2e-browser.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "supabase": "^3.6.0"
+  },
+  "type": "module",
+  "private": true
+}

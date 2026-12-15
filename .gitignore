@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.local
+web/dist/
+supabase/.temp/
+supabase/.branches/
