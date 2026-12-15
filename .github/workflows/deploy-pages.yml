@@ -1,7 +1,4 @@
-# Bina frontend (web/) dan terbitkan ke GitHub Pages setiap kali kod ditolak ke cawangan main.
-# Tetapkan dahulu dalam GitHub: Settings > Secrets and variables > Actions > tab "Variables":
-#   VITE_SUPABASE_URL       contoh: https://abcdxyz.supabase.co
-#   VITE_SUPABASE_ANON_KEY  kunci anon / publishable SAHAJA (JANGAN service_role / sb_secret_)
+
 name: Deploy ke GitHub Pages
 
 on:
