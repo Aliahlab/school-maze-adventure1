@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { G } from '../net/teacher.js';
+import { shareParams, builtConfig } from '../lib/supabase.js';
 import { useStore, fmt } from '../net/store.js';
 import { renderWorld, burst } from '../game/render.js';
 import { Leaderboard, Podium, AvatarIcon } from './common.jsx';
@@ -22,6 +23,7 @@ function Shell({ children }) {
     <div className="thead"><h2>Papan Pemuka Guru</h2><span className="chip live">MULTIPLAYER</span><span className="sp" />
       {G.user && <span style={{ fontWeight: 800 }}>{G.user.email}</span>}
       {G.user && <button className="btn sm" onClick={() => G.logout()}>Log keluar</button>}
+      {!builtConfig && <a className="btn sm" href="#tetapan">Tetapan server</a>}
       <a className="btn yellow sm" href="./">Paparan murid</a></div>
     <div className="tbody"><div style={{ maxWidth: 720, margin: '0 auto', display: 'grid', gap: 14 }}>{children}</div></div>
   </div>;
@@ -77,7 +79,7 @@ function Dashboard() {
   const [tab, setTab] = useState('live');
   const r = G.room, st = r.status, n = G.players.length;
   const online = [...G.online.values()].filter(Boolean).length;
-  const url = location.origin + location.pathname + '?room=' + r.code;
+  const url = location.origin + location.pathname + '?room=' + r.code + shareParams();
   const cd = st === 'playing' && r.start_at_ms ? r.start_at_ms - G.serverNow() : 0;
   const label = { lobby: 'Lobi — menunggu murid', playing: cd > 0 ? 'Kira detik ' + Math.ceil(cd / 1000) : 'Sedang bermain', paused: 'Dijeda', ended: 'Sesi tamat' }[st];
   const kick = p => { if (window.confirm('Keluarkan ' + p.name + ' dari bilik?')) G.act('kick_player', { p_player: p.id }); };
@@ -100,7 +102,7 @@ function Dashboard() {
               <button className="btn" disabled={G.busy || st === 'lobby'} onClick={() => G.act('reset_room')}>RESET</button>
             </div>
             {G.msg && <div className="err">{G.msg}</div>}
-            <p className="hint">Murid buka <span className="joinurl">{url}</span> atau masukkan room code <b>{r.code}</b>.
+            <p className="hint">Murid buka <span className="joinurl">{shareParams() ? location.host + location.pathname + '?room=' + r.code + '&…' : url}</span> atau masukkan room code <b>{r.code}</b>.{shareParams() && <> Hantar pautan penuh (butang Salin pautan) kepada murid: ia membawa tetapan server.</>}
               <button className="kick" style={{ marginLeft: 8, background: '#eef3fb', color: '#16213a' }} onClick={() => navigator.clipboard && navigator.clipboard.writeText(url).catch(() => {})}>Salin pautan</button></p>
           </div>
           <div className="tcard"><h3>Peta langsung ({n} avatar)</h3><LiveMap /><p className="hint">Posisi dikemas kini daripada server ~{Math.round(1000 / 333)}×/saat dengan interpolasi. Avatar kelabu = luar talian.</p></div>

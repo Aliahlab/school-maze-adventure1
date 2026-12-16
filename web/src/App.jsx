@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { configured } from './lib/supabase.js';
+import { configured, builtConfig } from './lib/supabase.js';
+import { Setup, NeedLink } from './ui/Setup.jsx';
 import StudentApp from './ui/Student.jsx';
 import TeacherApp from './ui/Teacher.jsx';
 
-// Laluan: "/" = murid, "/#guru" = papan pemuka guru.
+// Laluan: "/" = murid, "/#guru" = papan pemuka guru, "/#tetapan" = tetapan server Supabase.
 export default function App() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => { const f = () => setHash(location.hash); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
-  if (!configured) return <div className="screen"><div className="wait"><div className="card" style={{ display: 'block' }}>
-    <h2>Konfigurasi belum lengkap</h2><p>Tetapkan <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> dalam fail <code>web/.env</code> (lihat <code>.env.example</code> dan README), kemudian bina semula.</p></div></div></div>;
+  // Tetapan server: hanya jika konfigurasi tidak dibina ke dalam fail (contohnya fail tunggal untuk Netlify).
+  if (!builtConfig && (hash === '#tetapan' || (!configured && hash === '#guru'))) return <Setup />;
+  if (!configured) return <NeedLink />;
   return hash === '#guru' ? <TeacherApp /> : <StudentApp />;
 }

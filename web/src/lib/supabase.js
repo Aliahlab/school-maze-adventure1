@@ -3,14 +3,57 @@ import { createClient } from '@supabase/supabase-js';
 // HANYA URL projek dan kunci awam (anon / publishable) dibenarkan di frontend.
 // Kunci ini selamat didedahkan kerana semua akses dikawal oleh RLS + fungsi RPC di server.
 // JANGAN letak SUPABASE_SERVICE_ROLE_KEY / secret key di sini atau dalam fail .env frontend.
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const configured = Boolean(url && key);
-function looksSecret(k) {
+// Sumber konfigurasi (mengikut keutamaan):
+//  1. Nilai binaan (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY), contohnya GitHub Actions.
+//  2. Parameter pautan murid (?s=<project-ref>&k=<kunci-awam>), yang disimpan dalam pelayar.
+//  3. Nilai yang dimasukkan guru di skrin Tetapan (#tetapan), yang disimpan dalam pelayar.
+// Ini membolehkan SATU fail index.html dideploy tanpa membina semula.
+const CFG_KEY = 'smaz-config';
+export function looksSecret(k) {
   if (k.startsWith('sb_secret_')) return true;
   try { return JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch (e) { return false; }
 }
-if (configured && looksSecret(key)) throw new Error('VITE_SUPABASE_ANON_KEY ialah kunci service-role/secret. Gunakan kunci anon/publishable sahaja.');
+// Terima Project URL, alamat dashboard (supabase.com/dashboard/project/<ref>) atau Project ID sahaja.
+export function parseProjectUrl(v) {
+  v = String(v || '').trim();
+  let m = v.match(/^https:\/\/([a-z0-9-]+)\.supabase\.(co|in)\/?/i);
+  if (m) return 'https://' + m[1].toLowerCase() + '.supabase.' + m[2].toLowerCase();
+  m = v.match(/\/project\/([a-z0-9]{20})(?:[/?#]|$)/i) || v.match(/^([a-z0-9]{20})$/i);
+  if (m) return 'https://' + m[1].toLowerCase() + '.supabase.co';
+  m = v.match(/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i) || v.match(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i); // hos sendiri / tempatan
+  return m ? v.replace(/\/$/, '') : null;
+}
+function readStored() { try { const c = JSON.parse(localStorage.getItem(CFG_KEY)); if (c && c.url && c.key) return c; } catch (e) {} return null; }
+export function saveConfig(url, key) { localStorage.setItem(CFG_KEY, JSON.stringify({ url, key })); }
+export function clearConfig() { try { localStorage.removeItem(CFG_KEY); } catch (e) {} }
+const BUILT = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
+function resolve() {
+  if (BUILT) return { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_ANON_KEY };
+  const q = new URLSearchParams(location.search), s = q.get('s'), k = q.get('k');
+  if (s && k) {
+    const u = parseProjectUrl(s);
+    if (u && !looksSecret(k)) {
+      try { saveConfig(u, k); } catch (e) {}
+      // Buang s & k daripada bar alamat supaya pautan yang disalin semula kekal pendek.
+      q.delete('s'); q.delete('k');
+      try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
+      return { url: u, key: k };
+    }
+  }
+  return readStored() || { url: '', key: '' };
+}
+const cfg = resolve();
+const url = cfg.url, key = cfg.key;
+export const configured = Boolean(url && key);
+export const builtConfig = BUILT;
+export const configUrl = url;
+// Pautan murid membawa konfigurasi apabila ia tidak dibina ke dalam fail.
+export function shareParams() {
+  if (BUILT || !configured) return '';
+  const m = url.match(/^https:\/\/([a-z0-9]{20})\.supabase\.co$/);
+  return '&s=' + encodeURIComponent(m ? m[1] : url) + '&k=' + encodeURIComponent(key);
+}
+if (configured && looksSecret(key)) { clearConfig(); throw new Error('Kunci yang diberi ialah kunci service-role/secret. Gunakan kunci anon/publishable sahaja.'); }
 export const supabase = configured ? createClient(url, key, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'smaz-auth' },
   realtime: { params: { eventsPerSecond: 20 } },

@@ -160,6 +160,24 @@ cd web && npm run build        # hasil dalam web/dist
 
 Pautan murid: `https://<laman-anda>/?room=ABC234`. Papan pemuka guru: `https://<laman-anda>/#guru`.
 
+### Satu fail HTML untuk Netlify (tanpa membina semula)
+
+`cd web && npm run build:single` menghasilkan **`web/dist-single/index.html`**: satu fail yang mengandungi semua kod.
+Fail ini **tidak** mengandungi tetapan Supabase. Guru memasukkannya sekali di skrin **Tetapan Server**.
+
+1. Buka <https://app.netlify.com/drop> dan seret fail `index.html` itu ke situ. Netlify memberi pautan `https://<nama>.netlify.app`.
+2. Buka `https://<nama>.netlify.app/#guru`. Skrin **Tetapan Server** muncul.
+   - Tampal **Project URL** Supabase, atau alamat dashboard `https://supabase.com/dashboard/project/<id>`, atau Project ID.
+   - Tampal kunci **anon public / publishable**. Kunci `service_role` / `sb_secret_` ditolak.
+   - Aplikasi menyemak bentuk kunci, projek kunci, sambungan server, log masuk tanpa nama, dan sama ada SQL sudah dijalankan.
+3. Dalam Supabase → Authentication → URL Configuration, tetapkan *Site URL* dan *Redirect URLs* kepada pautan Netlify itu.
+4. Log masuk guru dan cipta bilik. Tekan **Salin pautan** dan hantar pautan **penuh** itu kepada murid.
+   Pautan itu membawa tetapan server (`&s=…&k=…`, nilai awam sahaja). Pelayar murid menyimpannya, kemudian membuangnya dari bar alamat.
+
+Had: murid yang membuka laman **tanpa** pautan guru (kali pertama pada peranti itu) diminta mendapatkan pautan daripada guru.
+Untuk mengelakkan langkah ini, gunakan binaan biasa dengan `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` (GitHub Pages di bawah).
+Tetapan boleh ditukar di `#tetapan` (butang **Tetapan server** di papan pemuka guru).
+
 ### Deploy melalui GitHub (GitHub Pages, automatik)
 
 Fail `.github/workflows/deploy-pages.yml` membina `web/` dan menerbitkannya setiap kali kod ditolak ke `main`.
