@@ -49,7 +49,8 @@ school-maze-multiplayer/
 │   │   ├── 20261215000000_school_maze.sql   # jadual, fungsi RPC, RLS, realtime
 │   │   ├── 20261215000100_game_config.sql   # DIJANA: grid peta
 │   │   ├── 20261216000000_soalan_dua_pilihan.sql # soalan Betul/Salah (2 pilihan)
-│   │   └── 20261216000100_default_questions.sql # DIJANA: 10 soalan lalai
+│   │   ├── 20261216000100_default_questions.sql # DIJANA: 10 soalan lalai
+│   │   └── 20261217000000_grant_select.sql      # hak SELECT jelas (projek Supabase baharu)
 │   └── seed.sql                             # tempatan sahaja: e-mel guru ujian
 ├── web/                                     # frontend React + Vite
 │   ├── .env.example
@@ -159,6 +160,10 @@ cd web && npm run build        # hasil dalam web/dist
 - Gunakan **HTTPS** (diperlukan untuk audio dan clipboard pada telefon).
 
 Pautan murid: `https://<laman-anda>/?room=ABC234`. Papan pemuka guru: `https://<laman-anda>/#guru`.
+
+**Ralat `Cannot read properties of null (reading 'start_at')` semasa mencipta bilik:** projek Supabase baharu
+mungkin tidak memberi hak SELECT secara automatik. Jalankan `supabase/migrations/20261217000000_grant_select.sql`
+di SQL Editor (selamat diulang). Fail `supabase/setup-semua.sql` sudah mengandunginya.
 
 ### Satu fail HTML untuk Netlify (tanpa membina semula)
 

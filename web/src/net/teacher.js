@@ -50,7 +50,13 @@ export const G = makeStore({
   },
   async openRoom(id) {
     this.closeRoom();
-    const { data } = await supabase.from('rooms').select('*').eq('id', id).single();
+    const { data, error } = await supabase.from('rooms').select('*').eq('id', id).single();
+    if (!data) {
+      this.msg = /permission denied/i.test(error?.message || '')
+        ? 'Pangkalan data belum memberi kebenaran membaca bilik. Jalankan fail SQL kebenaran (20261217000000_grant_select.sql) di Supabase SQL Editor, kemudian cuba lagi.'
+        : 'Bilik tidak dapat dibuka: ' + (error?.message || 'tidak dijumpai');
+      this.emit(); return;
+    }
     this.room = { ...data, start_at_ms: data.start_at ? Date.parse(data.start_at) : null };
     this.positions = new Map(); this.online = new Map();
     await Promise.all([this.loadPlayers(), this.loadQuestions()]);
