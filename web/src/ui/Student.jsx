@@ -22,6 +22,30 @@ export default function StudentApp() {
   return <Game />;
 }
 
+// Arahan pusing telefon: murid TIDAK pernah tersekat. Jika auto-putar dikunci, mereka boleh
+// paksa landskap (Android: skrin penuh + kunci orientasi) atau terus bermain dalam mod potret.
+function RotateHint() {
+  const [ok, setOk] = useState(() => { try { return sessionStorage.getItem('smaz-portrait') === '1'; } catch (e) { return false; } });
+  const [err, setErr] = useState('');
+  if (ok) return null;
+  const canLock = !!(document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock);
+  const lock = async () => {
+    setErr('');
+    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); }
+    catch (e) { setErr('Telefon ini tidak membenarkan pusingan automatik. Hidupkan "Auto-rotate" / "Putar automatik", atau main dalam mod potret.'); }
+  };
+  const portrait = () => { try { sessionStorage.setItem('smaz-portrait', '1'); } catch (e) {} setOk(true); setTimeout(() => window.dispatchEvent(new Event('resize')), 50); };
+  return <div className="rotate"><div>
+    <div className="phone" /><b>Pusingkan telefon ke mod landskap</b>
+    <p>Permainan ini paling selesa dalam paparan melintang. Jika skrin tidak berpusing, matikan kunci putaran (Auto-rotate) telefon.</p>
+    <div className="rotbtns">
+      {canLock && <button className="btn yellow" onClick={lock}>Skrin penuh & landskap</button>}
+      <button className="btn ghost" onClick={portrait}>Main dalam mod potret</button>
+    </div>
+    {err && <p className="roterr" role="alert">{err}</p>}
+  </div></div>;
+}
+
 function Logo() {
   return <h1 className="logo"><span className="l1">School Maze</span><span className="l2">Adventure</span></h1>;
 }
@@ -190,6 +214,6 @@ function Game() {
     {st === 'paused' && <div className="overlay"><div className="paused"><div className="pico">{Ico.pause}</div><h2 className="f">DIJEDA</h2><p>Guru telah menjeda permainan. Tunggu sebentar…</p></div></div>}
     {S.activeQ && st === 'playing' && <QuestionPanel />}
     {(S.finishModal || lb || st === 'ended') && <RankModal me={me} rank={rank} st={st} onClose={() => { S.finishModal = false; setLb(false); S.emit(); }} />}
-    <div className="rotate"><div><div className="phone" /><b>Pusingkan telefon ke mod landskap</b><p>Permainan ini direka untuk paparan melintang.</p></div></div>
+    <RotateHint />
   </div>;
 }
