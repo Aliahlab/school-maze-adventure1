@@ -69,6 +69,6 @@ export function NeedLink() {
   return <div className="screen"><div className="wait"><div className="card" style={{ display: 'block' }}>
     <h2>Pautan permainan belum lengkap</h2>
     <p>Minta <b>pautan permainan</b> daripada guru anda dan buka pautan itu. Selepas itu, anda boleh terus memasukkan room code di sini.</p>
-    <p className="hint">Guru: buka <a href="#tetapan">Tetapan Server</a> untuk menyambungkan permainan ke Supabase.</p>
+    <p className="hint">Guru: log masuk di <a href="#guru">halaman guru</a> dan tekan <b>Muat turun fail siap</b>, kemudian deploy fail itu ke Netlify. Selepas itu mesej ini tidak akan muncul lagi.</p>
   </div></div></div>;
 }

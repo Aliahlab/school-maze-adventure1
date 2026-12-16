@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { G } from '../net/teacher.js';
-import { shareParams, builtConfig } from '../lib/supabase.js';
+import { shareParams, builtConfig, configUrl, configKey } from '../lib/supabase.js';
 import { useStore, fmt } from '../net/store.js';
 import { renderWorld, burst } from '../game/render.js';
 import { Leaderboard, Podium, AvatarIcon } from './common.jsx';
@@ -43,9 +43,33 @@ function Login() {
   </form></Shell>;
 }
 
+// Muat turun index.html ini dengan tetapan server dibenamkan, supaya murid tidak memerlukan pautan khas.
+async function downloadBaked() {
+  const r = await fetch(location.pathname, { cache: 'no-store' });
+  let html = await r.text();
+  if (!/<head[^>]*>/i.test(html) || !/School Maze/.test(html)) throw new Error('Fail laman tidak dapat dibaca.');
+  html = html.replace(/<script>window\.SMA_CONFIG=[^<]*<\/script>/, '');
+  const tag = '<script>window.SMA_CONFIG=' + JSON.stringify({ url: configUrl, key: configKey }).replace(/</g, '\\u003c') + '</script>';
+  html = html.replace(/<head[^>]*>/i, m => m + tag);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'index.html';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function BakeCard() {
+  const [msg, setMsg] = useState('');
+  if (builtConfig) return null;
+  return <div className="card" style={{ border: '3px solid #ffd23f' }}><h3 style={{ marginTop: 0 }}>Langkah penting: fail siap untuk Netlify</h3>
+    <p className="hint" style={{ margin: '0 0 10px' }}>Sekarang murid hanya boleh masuk melalui pautan penuh daripada butang <b>Salin pautan</b>. Selain itu, mereka melihat mesej "Pautan permainan belum lengkap".
+      Muat turun fail siap di bawah (ia mengandungi tetapan server anda), kemudian seret fail itu ke Netlify <b>(Deploys → seret fail)</b>. Selepas itu murid boleh buka alamat biasa dan taip room code sahaja.</p>
+    <button className="btn go" onClick={() => { setMsg(''); downloadBaked().then(() => setMsg('Fail index.html dimuat turun. Seret ke Netlify: Deploys → kotak "Drag and drop".')).catch(e => setMsg('Gagal: ' + e.message)); }}>Muat turun fail siap (index.html)</button>
+    {msg && <p role="status" style={{ fontWeight: 800, marginBottom: 0 }}>{msg}</p>}
+  </div>;
+}
+
 function Home() {
   const [max, setMax] = useState(33);
   return <Shell>
+    <BakeCard />
     <div className="card"><h2>Cipta bilik permainan</h2>
       <div className="row" style={{ alignItems: 'end', marginTop: 10 }}>
         <label className="lbl" htmlFor="mx">Had pemain (1–50)<input id="mx" className="namein" type="number" min={1} max={50} value={max} onChange={e => setMax(+e.target.value)} style={{ width: 140, display: 'block', marginTop: 4 }} /></label>

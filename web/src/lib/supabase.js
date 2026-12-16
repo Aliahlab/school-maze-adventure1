@@ -27,8 +27,11 @@ function readStored() { try { const c = JSON.parse(localStorage.getItem(CFG_KEY)
 export function saveConfig(url, key) { localStorage.setItem(CFG_KEY, JSON.stringify({ url, key })); }
 export function clearConfig() { try { localStorage.removeItem(CFG_KEY); } catch (e) {} }
 const BUILT = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
+// Tetapan yang DIBENAMKAN dalam fail index.html (butang "Muat turun fail siap" di papan pemuka guru).
+const EMB = (() => { try { const c = window.SMA_CONFIG; const u = c && parseProjectUrl(c.url); return u && c.key && !looksSecret(c.key) ? { url: u, key: c.key } : null; } catch (e) { return null; } })();
 function resolve() {
   if (BUILT) return { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_ANON_KEY };
+  if (EMB) return EMB;
   const q = new URLSearchParams(location.search), s = q.get('s'), k = q.get('k');
   if (s && k) {
     const u = parseProjectUrl(s);
@@ -45,11 +48,12 @@ function resolve() {
 const cfg = resolve();
 const url = cfg.url, key = cfg.key;
 export const configured = Boolean(url && key);
-export const builtConfig = BUILT;
+export const builtConfig = BUILT || !!EMB; // tetapan sudah tetap dalam fail: tiada skrin Tetapan, pautan murid pendek
+export const configKey = key;
 export const configUrl = url;
 // Pautan murid membawa konfigurasi apabila ia tidak dibina ke dalam fail.
 export function shareParams() {
-  if (BUILT || !configured) return '';
+  if (BUILT || EMB || !configured) return '';
   const m = url.match(/^https:\/\/([a-z0-9]{20})\.supabase\.co$/);
   return '&s=' + encodeURIComponent(m ? m[1] : url) + '&k=' + encodeURIComponent(key);
 }
